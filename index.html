@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    h1 {
+      color: #333;
+      text-align: center;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button.delete {
+      background-color: #f44336;
+    }
+    input {
+      padding: 10px;
+      width: 70%;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      margin: 5px;
+    }
+    .user-card {
+      background: white;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+  <h1>Users App</h1>
+ <div style="text-align:center; margin-bottom:20px;">
+    <input type="text" id="nameInput" placeholder="Add New Name">
+    <button onclick="addUser()">Added</button>
+ </div>
+ 
+  <div id="usersList"></div>
+
+  <script>
+    const API = 'http://localhost:3000';
+
+    
+    async function getUsers() {
+      const res = await fetch(`${API}/users`);
+      const users = await res.json();
+      const list = document.getElementById('usersList');
+      list.innerHTML = '';
+      users.forEach(user => {
+        list.innerHTML += `
+          <div class="user-card">
+            <span>${user.name}</span>
+            <button class="delete" onclick="deleteUser(${user.id})">delete</button>
+          </div>
+        `;
+      });
+    }
+
+    
+    async function addUser() {
+      const name = document.getElementById('nameInput').value;
+      if (!name) return alert('First name');
+      await fetch(`${API}/users`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      document.getElementById('nameInput').value = '';
+      getUsers();
+    }
+
+    
+    async function deleteUser(id) {
+      await fetch(`${API}/users/${id}`, { method: 'DELETE' });
+      getUsers();
+    }
+
+   
+    getUsers();
+  </script>
+</body>
+</html>
